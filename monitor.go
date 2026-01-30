@@ -47,7 +47,8 @@ type MonitorChs[T any] struct {
 // --------------------------------------------
 func NewMonitorChs[T any](options ...Options[T]) *MonitorChs[T] {
 	m := &MonitorChs[T]{
-		chs: make(map[string][]chan T), // 初始化chs map
+		chs:    make(map[string][]chan T), // 初始化chs map
+		quitCh: make(chan struct{}, 1),
 	}
 
 	for _, option := range options {
@@ -127,7 +128,6 @@ func WithModBase[T any]() Options[T] {
 // wg.Go(monitor.Start)
 // wg.Wait()
 func (m *MonitorChs[T]) Run() {
-	m.quitCh = make(chan struct{}, 1)
 	ticker := time.NewTicker(m.monitorDuration)
 
 	for {

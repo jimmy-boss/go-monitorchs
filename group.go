@@ -29,6 +29,7 @@ type OptionsGroup func(*MonitorChsGroup)
 func NewMonitorChsGroup(groupLen int, options ...OptionsGroup) *MonitorChsGroup {
 	group := &MonitorChsGroup{
 		groupChs: make(map[string]MonitorChsInterface, groupLen),
+		quitCh:   make(chan struct{}, 1),
 	}
 	for _, option := range options {
 		option(group)
@@ -78,7 +79,6 @@ func WithGroupHLog() OptionsGroup {
 // wg.Go(mcg.Start)
 // wg.Wait()
 func (g *MonitorChsGroup) Start() {
-	g.quitCh = make(chan struct{}, 1)
 	ticker := time.NewTicker(g.monitorDuration)
 
 	for {
